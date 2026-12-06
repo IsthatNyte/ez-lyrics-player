@@ -3820,7 +3820,10 @@
     const rect = e.currentTarget.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
     const targetSec = ratio * state.duration;
-    if (window.pywebview && window.pywebview.api) {
+    if (typeof isStandaloneMode !== 'undefined' && isStandaloneMode && typeof standaloneAudioPlayer !== 'undefined' && standaloneAudioPlayer && standaloneAudioPlayer.src) {
+      standaloneAudioPlayer.currentTime = targetSec;
+      localPos = targetSec;
+    } else if (window.pywebview && window.pywebview.api) {
       window.pywebview.api.seek(targetSec);
     }
   });
@@ -3831,7 +3834,10 @@
       const rect = e.currentTarget.getBoundingClientRect();
       const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
       const targetSec = ratio * state.duration;
-      if (window.pywebview && window.pywebview.api) {
+      if (typeof isStandaloneMode !== 'undefined' && isStandaloneMode && typeof standaloneAudioPlayer !== 'undefined' && standaloneAudioPlayer && standaloneAudioPlayer.src) {
+        standaloneAudioPlayer.currentTime = targetSec;
+        localPos = targetSec;
+      } else if (window.pywebview && window.pywebview.api) {
         window.pywebview.api.seek(targetSec);
       }
     });
@@ -4216,8 +4222,10 @@
       if (api.get_telemetry) {
         api.get_telemetry().then(t => {
           if (!t) return;
-          state.is_playing = t.is_playing;
-          state.duration = t.dur || 180;
+          if (typeof isStandaloneMode === 'undefined' || !isStandaloneMode) {
+            state.is_playing = t.is_playing;
+            state.duration = t.dur || 180;
+          }
           state.audio_peak = t.peak || 0.0;
           if (t.fft && Array.isArray(t.fft)) {
             state.fft_bands = t.fft;
@@ -4580,7 +4588,11 @@
         }
 
         lineDiv.addEventListener('click', () => {
-          if (window.pywebview && window.pywebview.api) {
+          if (typeof isStandaloneMode !== 'undefined' && isStandaloneMode && typeof standaloneAudioPlayer !== 'undefined' && standaloneAudioPlayer && standaloneAudioPlayer.src) {
+            standaloneAudioPlayer.currentTime = item.time;
+            localPos = item.time;
+            if (standaloneAudioPlayer.paused) standaloneAudioPlayer.play().catch(() => {});
+          } else if (window.pywebview && window.pywebview.api) {
             window.pywebview.api.seek(item.time);
           }
         });
@@ -6803,7 +6815,7 @@ async function playStandaloneTrack(track) {
   if (!window.pywebview || !window.pywebview.api || !track) return;
   if (typeof showEzToast === 'function') showEzToast('Loading ' + (track.title || 'track') + '...');
   try {
-    const res = await window.pywebview.api.play_standalone_song(track.title, track.artist, track.duration || 0, track.album || '');
+    const res = await window.pywebview.api.play_standalone_song(track.title, track.artist, track.duration || 0, track.album || '', track.uri || '');
     if (res && res.url) {
       applyTrackDetails({
         title: res.title || track.title,
@@ -6816,6 +6828,9 @@ async function playStandaloneTrack(track) {
         duration: res.duration || track.duration || 0,
         recent_songs: []
       });
+      if (typeof lastVersion !== 'undefined' && res.version) lastVersion = res.version;
+      activeIndex = -1;
+      localPos = 0;
       standaloneAudioPlayer.src = res.url;
       standaloneAudioPlayer.play().catch(e => console.log('Audio play error:', e));
 
@@ -6894,6 +6909,13 @@ function playStandalonePrev() {
 }
 
 if (standaloneAudioPlayer) {
+  standaloneAudioPlayer.addEventListener('loadedmetadata', () => {
+    if (standaloneAudioPlayer.duration && isFinite(standaloneAudioPlayer.duration)) {
+      state.duration = standaloneAudioPlayer.duration;
+      if (timeDuration) timeDuration.textContent = formatTime(state.duration);
+    }
+  });
+
   standaloneAudioPlayer.addEventListener('play', () => {
     if (playBtn) playBtn.classList.add('is-playing');
     if (miniPlayBtn) miniPlayBtn.classList.add('is-playing');

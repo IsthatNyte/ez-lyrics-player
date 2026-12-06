@@ -370,7 +370,14 @@ fn parse_lrc(lrc: &str) -> Vec<LyricLine> {
             let ms = ms_str.parse::<f64>().unwrap_or(0.0) * if ms_str.len() == 2 { 10.0 } else { 1.0 };
             let t = ((mins * 60.0 + secs + ms / 1000.0) * 100.0).round() / 100.0;
             let txt = cap[4].trim();
-            if !txt.is_empty() {
+            let low = txt.to_lowercase();
+            if !txt.is_empty()
+                && !low.starts_with("prod.")
+                && !low.starts_with("作词")
+                && !low.starts_with("作曲")
+                && !low.starts_with("编曲")
+                && !low.starts_with("lyrics by")
+            {
                 lines.push(LyricLine {
                     time: t,
                     end_time: t + 3.5,
@@ -387,6 +394,7 @@ fn parse_lrc(lrc: &str) -> Vec<LyricLine> {
             }
         }
     }
+    lines.sort_by(|a, b| a.time.partial_cmp(&b.time).unwrap_or(std::cmp::Ordering::Equal));
     for i in 0..lines.len() {
         if i + 1 < lines.len() {
             lines[i].end_time = (lines[i + 1].time - 0.08).max(lines[i].time + 0.4);
@@ -564,37 +572,62 @@ async fn fetch_boidu_ttml(artist: &str, title: &str, dur_sec: f64, album: &str) 
     Vec::new()
 }
 
+fn norm_match(s: &str) -> String {
+    clean_query(s)
+        .to_lowercase()
+        .chars()
+        .filter(|c| c.is_alphanumeric() || c.is_whitespace())
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 async fn fetch_lrclib(artist: &str, title: &str, dur_sec: f64) -> Vec<LyricLine> {
     let client = http_client();
     let ct = clean_query(title);
     let ca = artist.split(',').next().unwrap_or(artist).trim();
+    let norm_t = norm_match(&ct);
+    let norm_a = norm_match(ca);
 
-    let mut params = vec![("artist_name", ca.to_string()), ("track_name", ct.clone())];
-    if dur_sec > 10.0 {
-        params.push(("duration", format!("{}", dur_sec as i64)));
-    }
-    if let Ok(resp) = client.get("https://lrclib.net/api/get").query(&params).send().await {
-        if resp.status().is_success() {
-            if let Ok(json) = resp.json::<Value>().await {
-                if let Some(synced) = json.get("syncedLyrics").and_then(|v| v.as_str()) {
-                    let parsed = parse_lrc(synced);
-                    if !parsed.is_empty() {
-                        return parsed;
+    if !ca.is_empty() {
+        let mut params = vec![("artist_name", ca.to_string()), ("track_name", ct.clone())];
+        if dur_sec > 10.0 {
+            params.push(("duration", format!("{}", dur_sec as i64)));
+        }
+        if let Ok(resp) = client.get("https://lrclib.net/api/get").query(&params).send().await {
+            if resp.status().is_success() {
+                if let Ok(json) = resp.json::<Value>().await {
+                    if let Some(synced) = json.get("syncedLyrics").and_then(|v| v.as_str()) {
+                        let parsed = parse_lrc(synced);
+                        if !parsed.is_empty() {
+                            return parsed;
+                        }
                     }
                 }
             }
         }
     }
 
-    let q = format!("{} {}", ct, ca);
+    let q = if !ca.is_empty() { format!("{} {}", ct, ca) } else { ct.clone() };
     if let Ok(resp) = client.get("https://lrclib.net/api/search").query(&[("q", q)]).send().await {
         if resp.status().is_success() {
             if let Ok(items) = resp.json::<Vec<Value>>().await {
                 for it in items {
-                    if let Some(synced) = it.get("syncedLyrics").and_then(|v| v.as_str()) {
-                        let parsed = parse_lrc(synced);
-                        if !parsed.is_empty() {
-                            return parsed;
+                    let it_t = norm_match(it.get("trackName").and_then(|v| v.as_str()).unwrap_or(""));
+                    let it_a = norm_match(it.get("artistName").and_then(|v| v.as_str()).unwrap_or(""));
+                    let it_dur = it.get("duration").and_then(|v| v.as_f64()).unwrap_or(0.0);
+
+                    let title_ok = !norm_t.is_empty() && (it_t.contains(&norm_t) || norm_t.contains(&it_t));
+                    let artist_ok = norm_a.is_empty() || it_a.contains(&norm_a) || norm_a.contains(&it_a);
+                    let dur_ok = dur_sec <= 10.0 || it_dur <= 10.0 || (it_dur - dur_sec).abs() <= 15.0;
+
+                    if title_ok && artist_ok && dur_ok {
+                        if let Some(synced) = it.get("syncedLyrics").and_then(|v| v.as_str()) {
+                            let parsed = parse_lrc(synced);
+                            if !parsed.is_empty() {
+                                return parsed;
+                            }
                         }
                     }
                 }

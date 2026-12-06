@@ -5,7 +5,6 @@ use reqwest::Client;
 use serde_json::{json, Value};
 use std::collections::HashSet;
 use std::fs;
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use std::time::Duration;
@@ -34,7 +33,12 @@ pub async fn resolve_audio_stream(state: &SharedState, title: &str, artist: &str
         }
     }
 
-    let query = format!("ytsearch1:{} {} official audio", title.trim(), artist.trim());
+    let main_artist = artist.split(',').next().unwrap_or(artist).trim();
+    let query = if !main_artist.is_empty() {
+        format!("ytsearch1:{} - {} audio", main_artist, title.trim())
+    } else {
+        format!("ytsearch1:{} audio", title.trim())
+    };
     let exe_dir = std::env::current_exe()
         .ok()
         .and_then(|p| p.parent().map(|d| d.to_path_buf()))
@@ -111,14 +115,22 @@ pub async fn play_standalone_song(
     artist: String,
     duration: f64,
     album: String,
+    uri: String,
 ) -> Value {
+    if uri.starts_with("spotify:track:") {
+        if let Some(tid) = uri.split(':').last() {
+            let mut st = state.lock().unwrap();
+            st.current_track_id = tid.to_string();
+        }
+    }
+
     let (stream_url, (cover, dom_color, lyrics)) = tokio::join!(
         resolve_audio_stream(&state, &title, &artist),
         fetch_track_bundle(&state, &artist, &title, duration, &album)
     );
 
     if let Some(url) = stream_url {
-        {
+        let new_ver = {
             let mut st = state.lock().unwrap();
             st.is_standalone_active = true;
             st.current_track = title.clone();
@@ -129,10 +141,12 @@ pub async fn play_standalone_song(
             st.lyrics = lyrics.clone();
             st.duration = if duration > 1.0 { duration } else { 180.0 };
             st.base_pos = 0.0;
-            st.is_playing = true;
+            st.is_playing = false;
             st.version += 1;
-        }
+            st.version
+        };
         return json!({
+            "version": new_ver,
             "url": url,
             "title": title,
             "artist": artist,
@@ -355,11 +369,22 @@ fn load_all_playlists_from_disk() -> Vec<UserPlaylist> {
                     if let Some(t_arr) = item.get("tracks").and_then(|v| v.as_array()) {
                         for t in t_arr {
                             let tt = t.get("title").or_else(|| t.get("name")).and_then(|v| v.as_str()).unwrap_or("").trim();
-                            let ta = t.get("artist").or_else(|| t.get("subtitle")).and_then(|v| v.as_str()).unwrap_or("").trim();
+                            let ta = if let Some(a) = t.get("artist").and_then(|v| v.as_str()).filter(|s| !s.trim().is_empty()) {
+                                a.trim().to_string()
+                            } else if let Some(arr) = t.get("artists").and_then(|v| v.as_array()) {
+                                arr.iter()
+                                    .filter_map(|x| x.as_str().or_else(|| x.get("name").and_then(|n| n.as_str())))
+                                    .map(|s| s.trim())
+                                    .filter(|s| !s.is_empty())
+                                    .collect::<Vec<_>>()
+                                    .join(", ")
+                            } else {
+                                t.get("subtitle").and_then(|v| v.as_str()).unwrap_or("").trim().to_string()
+                            };
                             if !tt.is_empty() {
                                 tracks.push(PlaylistTrack {
                                     title: tt.to_string(),
-                                    artist: ta.to_string(),
+                                    artist: ta,
                                     album: t.get("album").and_then(|v| v.as_str()).unwrap_or("").to_string(),
                                     duration: t.get("duration").and_then(|v| v.as_f64()).unwrap_or(0.0),
                                     uri: t.get("uri").and_then(|v| v.as_str()).unwrap_or("").to_string(),

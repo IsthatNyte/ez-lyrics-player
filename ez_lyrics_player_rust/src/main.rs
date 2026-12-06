@@ -468,7 +468,8 @@ fn main() {
                                 let artist = args.get(1).and_then(|v| v.as_str()).unwrap_or("").to_string();
                                 let dur = args.get(2).and_then(|v| v.as_f64()).unwrap_or(0.0);
                                 let album = args.get(3).and_then(|v| v.as_str()).unwrap_or("").to_string();
-                                player::play_standalone_song(st, title, artist, dur, album).await
+                                let uri = args.get(4).and_then(|v| v.as_str()).unwrap_or("").to_string();
+                                player::play_standalone_song(st, title, artist, dur, album, uri).await
                             }
                             "prefetch_track" => {
                                 let title = args.first().and_then(|v| v.as_str()).unwrap_or("").to_string();
