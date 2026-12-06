@@ -2810,137 +2810,73 @@ def insert_musical_interludes(lines, dur_sec=0.0):
 
 
 
+def _fetch_lrclib_lyrics_player(artist, title, dur_sec=0):
+    clean_title = re.sub(r'[\(\[\{].*?[\)\]\}]', '', title).replace("#", "").strip()
+    clean_artist = artist.split(",")[0].replace("#", "").strip()
+    headers = {"User-Agent": "EZLyrics/3.2"}
+    try:
+        url = "https://lrclib.net/api/get"
+        params = {"artist_name": clean_artist, "track_name": clean_title}
+        if dur_sec and dur_sec > 10:
+            params["duration"] = int(dur_sec)
+        r = http_session.get(url, params=params, headers=headers, timeout=2.5)
+        if r.status_code == 200:
+            synced = r.json().get("syncedLyrics")
+            if synced:
+                return parse_lrc(synced)
+    except Exception:
+        pass
+    try:
+        url = "https://lrclib.net/api/search"
+        r = http_session.get(url, params={"q": f"{clean_title} {clean_artist}".strip()}, headers=headers, timeout=2.5)
+        if r.status_code == 200:
+            items = r.json()
+            if isinstance(items, list):
+                for it in items:
+                    it_artist = str(it.get("artistName", "")).lower()
+                    it_title = str(it.get("trackName", "")).lower()
+                    it_dur = float(it.get("duration") or 0)
+                    if clean_title.lower() in it_title and (not clean_artist or clean_artist.lower() in it_artist):
+                        if not dur_sec or dur_sec <= 10 or abs(it_dur - dur_sec) < 12:
+                            if it.get("syncedLyrics"):
+                                return parse_lrc(it["syncedLyrics"])
+    except Exception:
+        pass
+    return []
+
 def fetch_synced_lyrics(artist, title, dur_sec=0, album=""):
-
     cache_key = f"{artist} - {title}".lower()
-
     if cache_key in standalone_lyrics_cache:
-
         return standalone_lyrics_cache[cache_key]
 
-
-
     lines = []
-
-
-
-    # 1. Boidu TTML (Ultra-fast, ~130ms response, high precision syllable sync)
-
     try:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            f_spicy = pool.submit(fetch_spicy_api_v1, artist, title, dur_sec)
+            f_boidu = pool.submit(fetch_boidu_ttml, artist, title, dur_sec, album)
+            f_lrclib = pool.submit(_fetch_lrclib_lyrics_player, artist, title, dur_sec)
+            f_kugou = pool.submit(fetch_kugou_krc, artist, title, dur_sec)
 
-        res = fetch_boidu_ttml(artist, title, dur_sec, album)
-
-        if res:
-
-            lines = res
-
+            for fut in (f_spicy, f_boidu, f_lrclib, f_kugou):
+                try:
+                    res = fut.result(timeout=4.2)
+                    if res:
+                        lines = res
+                        break
+                except Exception:
+                    pass
     except Exception:
-
-        pass
-
-
-
-    # 2. LRCLib API (~300ms response)
-
-    if not lines:
-
-        try:
-
-            clean_title = re.sub(r'[\(\[\{].*?[\)\]\}]', '', title).replace("#", "").strip()
-
-            clean_artist = artist.split(",")[0].replace("#", "").strip()
-
-            url = "https://lrclib.net/api/get"
-
-            params = {"artist_name": clean_artist, "track_name": clean_title}
-
-            if dur_sec and dur_sec > 10:
-
-                params["duration"] = int(dur_sec)
-
-            headers = {"User-Agent": "EZLyrics/3.0"}
-
-            r = http_session.get(url, params=params, headers=headers, timeout=2.2)
-
-            if r.status_code == 200:
-
-                synced = r.json().get("syncedLyrics")
-
-                if synced:
-
-                    lines = parse_lrc(synced)
-
-        except Exception:
-
-            pass
-
-
-
-    # 3. LRCLib Search
-
-    if not lines:
-
-        try:
-
-            clean_title = re.sub(r'[\(\[\{].*?[\)\]\}]', '', title).replace("#", "").strip()
-
-            clean_artist = artist.split(",")[0].replace("#", "").strip()
-
-            url = "https://lrclib.net/api/search"
-
-            headers = {"User-Agent": "EZLyrics/3.0"}
-
-            r = http_session.get(url, params={"q": f"{clean_title} {clean_artist}".strip()}, headers=headers, timeout=2.2)
-
-            if r.status_code == 200:
-
-                items = r.json()
-
-                if isinstance(items, list) and len(items) > 0:
-
-                    for it in items:
-
-                        if it.get("syncedLyrics"):
-
-                            lines = parse_lrc(it.get("syncedLyrics"))
-
-                            if lines:
-
-                                break
-
-        except Exception:
-
-            pass
-
-
-
-    # 4. Kugou KRC fallback
-
-    if not lines:
-
-        try:
-
-            res = fetch_kugou_krc(artist, title, dur_sec)
-
-            if res:
-
-                lines = res
-
-        except Exception:
-
-            pass
-
-
+        lines = fetch_spicy_api_v1(artist, title, dur_sec) or fetch_boidu_ttml(artist, title, dur_sec, album)
 
     if lines:
-
-        standalone_lyrics_cache[cache_key] = lines
-
+        enriched = enrich_lines_with_syllables(lines)
+        with_interludes = insert_musical_interludes(enriched, dur_sec)
+        final_lines = translate_and_romanize_lyrics(with_interludes)
+        standalone_lyrics_cache[cache_key] = final_lines
         save_cache_store_async()
-
-    return lines
-
-
+        return final_lines
+    return []
 
 def load_track_data(artist, title, duration, album=""):
 
