@@ -16,3 +16,7 @@ library_cache.json
 playlists.json
 .ez_lyrics*
 *.log
+
+# Rust build artifacts
+ez_lyrics_player_rust/target/
+*.dll

@@ -2547,6 +2547,232 @@
   /* Targeted GPU Layer Promotion (Only Active Elements) */
   .lyric-line.active { will-change: transform; }
   .karaoke-char.singing { will-change: transform; }
+
+  /* ============================================================================
+     EZ LYRICS PLAYER: CLEAN UNIFIED UI OVERHAUL (SEARCH, PLAYLISTS, TITLEBAR)
+     ============================================================================ */
+  #btnTitleSearch,
+  #btnTitlePlaylist,
+  #searchBtnMain,
+  #playlistBtnMain {
+    background: rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid var(--ui-border) !important;
+    box-shadow: none !important;
+    color: var(--ui-text-muted) !important;
+    border-radius: 8px !important;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease !important;
+  }
+  #btnTitleSearch:hover,
+  #btnTitlePlaylist:hover,
+  #searchBtnMain:hover,
+  #playlistBtnMain:hover {
+    background: var(--ui-surface-hover) !important;
+    border-color: var(--ui-border-strong) !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+  }
+
+  #standaloneSearchModal,
+  #standalonePlaylistsModal {
+    width: min(92vw, 390px) !important;
+    max-height: 460px !important;
+    padding: 12px !important;
+    gap: 10px !important;
+    top: 46px !important;
+  }
+
+  .pl-modal-close {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    border: 1px solid var(--ui-border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ui-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .pl-modal-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--ui-border-strong);
+    color: #ffffff;
+  }
+
+  .pl-input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pl-text-input {
+    flex: 1;
+    height: 34px;
+    padding: 0 11px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--ui-border);
+    border-radius: 10px;
+    color: var(--ui-text);
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .pl-text-input::placeholder {
+    color: var(--ui-text-muted);
+  }
+  .pl-text-input:focus {
+    background: rgba(255, 255, 255, 0.10);
+    border-color: var(--ui-accent);
+  }
+
+  .pl-primary-btn {
+    height: 34px;
+    padding: 0 13px;
+    border-radius: 10px;
+    border: 1px solid var(--ui-border-strong);
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+    font-family: var(--ui-font);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease;
+  }
+  .pl-primary-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: var(--ui-accent);
+  }
+  .pl-primary-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pl-scroll-list {
+    overflow-y: auto;
+    max-height: 325px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+
+  .pl-status-msg {
+    text-align: center;
+    padding: 16px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ui-text-muted);
+  }
+
+  .pl-card-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 11px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--ui-text);
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+  }
+  .pl-card-row:hover {
+    background: var(--ui-surface-hover);
+    border-color: var(--ui-border);
+    transform: translateX(2px);
+  }
+
+  .pl-thumb {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--ui-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ui-text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .pl-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pl-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .pl-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ui-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pl-sub {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ui-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pl-play-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    border: 1px solid var(--ui-border);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--ui-text);
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .pl-card-row:hover .pl-play-pill,
+  .pl-play-pill:hover {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: var(--ui-accent);
+    color: #ffffff;
+  }
+
+  .pl-breadcrumb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pl-breadcrumb:hover {
+    color: #ffffff;
+  }
+
 </style>
 </head>
 <body>
@@ -6248,24 +6474,28 @@
 <div id="standaloneSearchModal" class="smooth-dropdown">
   <div class="dropdown-header">
     <span>Search</span>
-    <button class="win-btn" onclick="closeModals()" style="width:20px; height:20px; border-radius:50%; font-size:11px; padding:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); color:#fff; cursor:pointer;">✕</button>
+    <button class="pl-modal-close" onclick="closeModals()" title="Close">&#x2715;</button>
   </div>
-  <div style="display:flex; gap:6px; padding:2px 0 4px 0;">
-    <input id="standaloneSearchInput" type="text" placeholder="Search track or artist..." style="flex:1; padding:7px 10px; background:rgba(255,255,255,0.09); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.25); border-radius:10px; color:#fff; font-size:12.5px; outline:none;" />
-    <button id="btnExecuteSearch" onclick="executeSearch()" style="padding:0 12px; height:34px; border-radius:10px; font-weight:600; font-size:12px; background:rgba(255,255,255,0.12); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.32); box-shadow:inset 0 1px 1px rgba(255,255,255,0.38), 0 2px 6px rgba(0,0,0,0.25); color:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center;">Search</button>
+  <div class="pl-input-row">
+    <input id="standaloneSearchInput" class="pl-text-input" type="text" placeholder="Search song or artist..." />
+    <button id="btnExecuteSearch" class="pl-primary-btn" onclick="executeSearch()">Search</button>
   </div>
-  <div id="standaloneSearchSpinner" style="display:none; text-align:center; padding:10px; font-size:12px; color:rgba(255,255,255,0.7);">Searching audio...</div>
-  <div id="standaloneSearchResults" style="overflow-y:auto; max-height:300px; display:flex; flex-direction:column; gap:4px;"></div>
+  <div id="standaloneSearchSpinner" class="pl-status-msg" style="display:none;">Searching tracks...</div>
+  <div id="standaloneSearchResults" class="pl-scroll-list"></div>
 </div>
 
 <!-- Standalone Playlists Modal -->
 <div id="standalonePlaylistsModal" class="smooth-dropdown">
   <div class="dropdown-header">
     <span id="standalonePlaylistTitle">Playlists</span>
-    <button class="win-btn" onclick="closeModals()" style="width:20px; height:20px; border-radius:50%; font-size:11px; padding:0; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.25); color:#fff; cursor:pointer;">✕</button>
+    <button class="pl-modal-close" onclick="closeModals()" title="Close">&#x2715;</button>
   </div>
-  <div id="standalonePlaylistSpinner" style="display:none; text-align:center; padding:10px; font-size:12px; color:rgba(255,255,255,0.7);">Loading playlists...</div>
-  <div id="standalonePlaylistsContent" style="overflow-y:auto; max-height:300px; display:flex; flex-direction:column; gap:4px;"></div>
+  <div id="spotifyImportRow" class="pl-input-row">
+    <input id="spotifyPlaylistUrlInput" class="pl-text-input" type="text" placeholder="Paste Spotify playlist link..." />
+    <button id="btnImportSpotifyPlaylist" class="pl-primary-btn" onclick="importSpotifyPlaylistUI()">Import</button>
+  </div>
+  <div id="standalonePlaylistSpinner" class="pl-status-msg" style="display:none;">Loading playlists...</div>
+  <div id="standalonePlaylistsContent" class="pl-scroll-list"></div>
 </div>
 
 <script>
@@ -6277,6 +6507,13 @@ let standaloneQueue = [];
 let standaloneQueueIndex = -1;
 const standaloneAudioPlayer = document.getElementById('standaloneAudioPlayer');
 
+const PLAY_ICON_SVG = '<svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
+const MUSIC_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>';
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
 function closeModals() {
   const m1 = document.getElementById('standaloneSearchModal');
   const m2 = document.getElementById('standalonePlaylistsModal');
@@ -6285,10 +6522,7 @@ function closeModals() {
 }
 
 function toggleSearchModal(e) {
-  if (e) {
-    e.stopPropagation();
-    e.preventDefault();
-  }
+  if (e) { e.stopPropagation(); e.preventDefault(); }
   const m2 = document.getElementById('standalonePlaylistsModal');
   if (m2) m2.classList.remove('open');
   const m = document.getElementById('standaloneSearchModal');
@@ -6297,19 +6531,13 @@ function toggleSearchModal(e) {
   if (isOpen) {
     setTimeout(() => {
       const inp = document.getElementById('standaloneSearchInput');
-      if (inp) {
-        inp.focus();
-        inp.select();
-      }
-    }, 60);
+      if (inp) { inp.focus(); inp.select(); }
+    }, 50);
   }
 }
 
 function togglePlaylistsModal(e) {
-  if (e) {
-    e.stopPropagation();
-    e.preventDefault();
-  }
+  if (e) { e.stopPropagation(); e.preventDefault(); }
   const m1 = document.getElementById('standaloneSearchModal');
   if (m1) m1.classList.remove('open');
   const m = document.getElementById('standalonePlaylistsModal');
@@ -6326,14 +6554,65 @@ document.addEventListener('mousedown', (e) => {
   }
 });
 
+// Clean Keyboard Shortcuts (Space: Play/Pause, Arrows: Seek, Ctrl+K: Search, Esc: Close)
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeModals();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    toggleSearchModal();
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+  if (isStandaloneMode && standaloneAudioPlayer && standaloneAudioPlayer.src) {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (standaloneAudioPlayer.paused) standaloneAudioPlayer.play().catch(() => {});
+      else standaloneAudioPlayer.pause();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      standaloneAudioPlayer.currentTime = Math.min(standaloneAudioPlayer.duration || 0, standaloneAudioPlayer.currentTime + 5);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      standaloneAudioPlayer.currentTime = Math.max(0, standaloneAudioPlayer.currentTime - 5);
+    }
+  }
+});
+
+async function importSpotifyPlaylistUI() {
+  const inp = document.getElementById('spotifyPlaylistUrlInput');
+  const url = (inp ? inp.value : '').trim();
+  if (!url) return;
+  if (!window.pywebview || !window.pywebview.api || !window.pywebview.api.import_spotify_playlist) {
+    if (typeof showEzToast === 'function') showEzToast('Import unavailable');
+    return;
+  }
+  const btn = document.getElementById('btnImportSpotifyPlaylist');
+  if (btn) btn.textContent = '...';
+  try {
+    const res = await window.pywebview.api.import_spotify_playlist(url);
+    if (res && res.ok) {
+      if (inp) inp.value = '';
+      if (typeof showEzToast === 'function') showEzToast(`Imported "${res.name}" (${res.count} tracks)`);
+      loadStandalonePlaylists();
+    } else {
+      if (typeof showEzToast === 'function') showEzToast((res && res.error) ? res.error : 'Could not import playlist');
+    }
+  } catch (err) {
+    if (typeof showEzToast === 'function') showEzToast('Playlist import failed');
+  } finally {
+    if (btn) btn.textContent = 'Import';
+  }
+}
+
 async function executeSearch() {
   const inp = document.getElementById('standaloneSearchInput');
   const q = (inp ? inp.value : '').trim();
-  if (!q) return;
-  if (!window.pywebview || !window.pywebview.api) {
-    console.error('pywebview API not available');
-    return;
-  }
+  if (!q || !window.pywebview || !window.pywebview.api) return;
   const spin = document.getElementById('standaloneSearchSpinner');
   const resDiv = document.getElementById('standaloneSearchResults');
   if (spin) spin.style.display = 'block';
@@ -6343,22 +6622,22 @@ async function executeSearch() {
     const items = await window.pywebview.api.search_songs(q);
     if (spin) spin.style.display = 'none';
     if (!items || items.length === 0) {
-      if (resDiv) resDiv.innerHTML = '<div style="color:rgba(255,255,255,0.4);text-align:center;padding:14px;font-size:12px;">No songs found</div>';
+      if (resDiv) resDiv.innerHTML = '<div class="pl-status-msg">No songs found</div>';
       return;
     }
     if (resDiv) {
       items.forEach(t => {
         const row = document.createElement('button');
-        row.className = 'playlist-item-row';
+        row.className = 'pl-card-row';
         row.innerHTML = `
-          <div class="playlist-dot has-cover" style="width:28px;height:28px;min-width:28px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.35);display:flex;align-items:center;justify-content:center;">
-            <img src="${t.cover || 'logo_white_pure.png'}" style="width:100%;height:100%;object-fit:cover;" onerror="this.src='logo_white_pure.png'">
+          <div class="pl-thumb">
+            <img src="${escHtml(t.cover || 'logo_white_pure.png')}" onerror="this.src='logo_white_pure.png'">
           </div>
-          <div class="playlist-item-label" style="display:flex;flex-direction:column;gap:2px;">
-            <span style="font-weight:600;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.title}</span>
-            <span style="font-size:10.5px;color:rgba(255,255,255,0.52);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${t.artist}</span>
+          <div class="pl-meta">
+            <span class="pl-title">${escHtml(t.title)}</span>
+            <span class="pl-sub">${escHtml(t.artist)}</span>
           </div>
-          <span class="playlist-action-badge">Play ▶</span>
+          <span class="pl-play-pill">${PLAY_ICON_SVG} Play</span>
         `;
         row.addEventListener('click', () => {
           closeModals();
@@ -6375,16 +6654,20 @@ async function executeSearch() {
     }
   } catch (err) {
     if (spin) spin.style.display = 'none';
-    if (resDiv) resDiv.innerHTML = '<div style="color:#ff6b84;text-align:center;padding:14px;font-size:12px;">Search error</div>';
+    if (resDiv) resDiv.innerHTML = '<div class="pl-status-msg" style="color:#ff6b84;">Search error</div>';
   }
 }
 
 const sInput = document.getElementById('standaloneSearchInput');
 if (sInput) {
   sInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      executeSearch();
-    }
+    if (e.key === 'Enter') executeSearch();
+  });
+}
+const impInput = document.getElementById('spotifyPlaylistUrlInput');
+if (impInput) {
+  impInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') importSpotifyPlaylistUI();
   });
 }
 
@@ -6393,7 +6676,9 @@ async function loadStandalonePlaylists() {
   const spin = document.getElementById('standalonePlaylistSpinner');
   const cnt = document.getElementById('standalonePlaylistsContent');
   const title = document.getElementById('standalonePlaylistTitle');
-  if (title) title.innerHTML = 'Playlists';
+  const impRow = document.getElementById('spotifyImportRow');
+  if (title) title.textContent = 'Playlists';
+  if (impRow) impRow.style.display = 'flex';
   if (spin) spin.style.display = 'block';
   if (cnt) cnt.innerHTML = '';
 
@@ -6401,31 +6686,22 @@ async function loadStandalonePlaylists() {
     const pls = await window.pywebview.api.get_user_playlists();
     if (spin) spin.style.display = 'none';
     if (!pls || pls.length === 0) {
-      if (cnt) cnt.innerHTML = '<div style="color:rgba(255,255,255,0.4);text-align:center;padding:14px;font-size:12px;">No playlists found</div>';
+      if (cnt) cnt.innerHTML = '<div class="pl-status-msg">Paste a public Spotify playlist link above to import</div>';
       return;
     }
     if (cnt) {
       pls.forEach(p => {
         const row = document.createElement('div');
-        row.className = 'playlist-item-row';
-        row.style.cursor = 'pointer';
+        row.className = 'pl-card-row';
         row.innerHTML = `
-          <div class="playlist-dot has-cover" style="width:28px;height:28px;min-width:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.2px solid rgba(255,255,255,0.42);box-shadow:inset 0 1px 1px rgba(255,255,255,0.38),0 2px 6px rgba(0,0,0,0.25);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.92)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
+          <div class="pl-thumb">${MUSIC_ICON_SVG}</div>
+          <div class="pl-meta">
+            <span class="pl-title">${escHtml(p.name)}</span>
+            <span class="pl-sub">${p.track_count || 0} tracks</span>
           </div>
-          <div class="playlist-item-label" style="display:flex;flex-direction:column;gap:2px;flex:1;overflow:hidden;">
-            <span style="font-weight:600;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.name}</span>
-            <span style="font-size:10.5px;color:rgba(255,255,255,0.52);font-weight:400;">${p.track_count || 0} tracks</span>
-          </div>
-          <span class="playlist-action-badge" title="Play playlist from start" style="cursor:pointer;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);font-size:11px;font-weight:600;display:flex;align-items:center;gap:4px;color:#fff;">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg> Play
-          </span>
+          <span class="pl-play-pill" title="Play playlist from start">${PLAY_ICON_SVG} Play</span>
         `;
-        const playBadge = row.querySelector('.playlist-action-badge');
+        const playBadge = row.querySelector('.pl-play-pill');
         if (playBadge) {
           playBadge.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -6435,15 +6711,13 @@ async function loadStandalonePlaylists() {
             playUserPlaylistDirect(p);
           });
         }
-        row.addEventListener('click', () => {
-          openStandalonePlaylist(p);
-        });
+        row.addEventListener('click', () => openStandalonePlaylist(p));
         cnt.appendChild(row);
       });
     }
   } catch (err) {
     if (spin) spin.style.display = 'none';
-    if (cnt) cnt.innerHTML = '<div style="color:#ff6b84;text-align:center;padding:14px;font-size:12px;">Error loading playlists</div>';
+    if (cnt) cnt.innerHTML = '<div class="pl-status-msg" style="color:#ff6b84;">Error loading playlists</div>';
   }
 }
 
@@ -6452,16 +6726,18 @@ async function openStandalonePlaylist(p) {
   const spin = document.getElementById('standalonePlaylistSpinner');
   const cnt = document.getElementById('standalonePlaylistsContent');
   const title = document.getElementById('standalonePlaylistTitle');
-  
+  const impRow = document.getElementById('spotifyImportRow');
+  if (impRow) impRow.style.display = 'none';
+
   if (title) {
     title.innerHTML = `
-      <div style="display:flex;align-items:center;gap:6px;cursor:pointer;" onclick="loadStandalonePlaylists()">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <div class="pl-breadcrumb" onclick="loadStandalonePlaylists()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
         </svg>
-        <span style="color:rgba(255,255,255,0.7);font-size:11px;font-weight:500;">Playlists</span>
-        <span style="color:rgba(255,255,255,0.35);">/</span>
-        <span style="color:#fff;font-weight:600;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.name}</span>
+        <span>Playlists</span>
+        <span style="opacity:0.4;">/</span>
+        <span style="color:#fff;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escHtml(p.name)}</span>
       </div>
     `;
   }
@@ -6472,23 +6748,20 @@ async function openStandalonePlaylist(p) {
     const tracks = await window.pywebview.api.get_playlist_items(p.uri);
     if (spin) spin.style.display = 'none';
     if (!tracks || tracks.length === 0) {
-      if (cnt) cnt.innerHTML = '<div style="color:rgba(255,255,255,0.4);text-align:center;padding:14px;font-size:12px;">No songs in this playlist</div>';
+      if (cnt) cnt.innerHTML = '<div class="pl-status-msg">No songs in this playlist</div>';
       return;
     }
     if (cnt) {
       tracks.forEach((track, idx) => {
         const tRow = document.createElement('div');
-        tRow.className = 'playlist-item-row';
-        tRow.style.cursor = 'pointer';
+        tRow.className = 'pl-card-row';
         tRow.innerHTML = `
-          <div class="playlist-dot has-cover" style="width:26px;height:26px;min-width:26px;border-radius:6px;background:rgba(255,255,255,0.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:rgba(255,255,255,0.7);">
-            ${idx + 1}
+          <div class="pl-thumb">${idx + 1}</div>
+          <div class="pl-meta">
+            <span class="pl-title">${escHtml(track.title)}</span>
+            <span class="pl-sub">${escHtml(track.artist)}</span>
           </div>
-          <div class="playlist-item-label" style="display:flex;flex-direction:column;gap:2px;overflow:hidden;flex:1;">
-            <span style="font-weight:600;font-size:12px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${track.title}</span>
-            <span style="font-size:10px;color:rgba(255,255,255,0.52);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${track.artist}</span>
-          </div>
-          <span class="playlist-action-badge" style="font-size:10px;padding:3px 7px;">Play</span>
+          <span class="pl-play-pill">${PLAY_ICON_SVG} Play</span>
         `;
         tRow.addEventListener('click', () => {
           closeModals();
@@ -6504,7 +6777,7 @@ async function openStandalonePlaylist(p) {
     }
   } catch (err) {
     if (spin) spin.style.display = 'none';
-    if (cnt) cnt.innerHTML = '<div style="color:#ff6b84;text-align:center;padding:14px;font-size:12px;">Error loading songs</div>';
+    if (cnt) cnt.innerHTML = '<div class="pl-status-msg" style="color:#ff6b84;">Error loading songs</div>';
   }
 }
 
@@ -6528,6 +6801,7 @@ async function playStandaloneTrack(track) {
   isStandaloneMode = true;
   currentStandaloneTrack = track;
   if (!window.pywebview || !window.pywebview.api || !track) return;
+  if (typeof showEzToast === 'function') showEzToast('Loading ' + (track.title || 'track') + '...');
   try {
     const res = await window.pywebview.api.play_standalone_song(track.title, track.artist, track.duration || 0, track.album || '');
     if (res && res.url) {
@@ -6545,12 +6819,13 @@ async function playStandaloneTrack(track) {
       standaloneAudioPlayer.src = res.url;
       standaloneAudioPlayer.play().catch(e => console.log('Audio play error:', e));
 
-      // If from search, prefetch recommendations in parallel!
       if (isFromSearch) {
         prefetchSearchRecommendations(track);
       } else {
         triggerPrefetchNext();
       }
+    } else if (typeof showEzToast === 'function') {
+      showEzToast('Audio stream unavailable');
     }
   } catch (err) {
     console.error('Playback error:', err);
@@ -6562,7 +6837,6 @@ function prefetchSearchRecommendations(track) {
   window.pywebview.api.get_recommended_songs(track.title, track.artist).then(recs => {
     if (recs && recs.length > 0) {
       searchRecommendationsQueue = recs;
-      // Pre-warm the audio stream for the top candidate recommendation immediately
       if (recs[0] && window.pywebview.api.prefetch_track) {
         window.pywebview.api.prefetch_track(recs[0].title, recs[0].artist, recs[0].duration || 0, recs[0].album || '');
       }
@@ -6585,34 +6859,23 @@ async function playStandaloneNext() {
       if (window.pywebview && window.pywebview.api && window.pywebview.api.get_recommended_songs && currentStandaloneTrack) {
         try {
           const recs = await window.pywebview.api.get_recommended_songs(currentStandaloneTrack.title, currentStandaloneTrack.artist);
-          if (recs && recs.length > 0) {
-            searchRecommendationsQueue = recs;
-          }
-        } catch (e) {
-          console.error('Error fetching recommendations:', e);
-        }
+          if (recs && recs.length > 0) searchRecommendationsQueue = recs;
+        } catch (e) {}
       }
     }
     if (searchRecommendationsQueue && searchRecommendationsQueue.length > 0) {
-      let nextRec;
-      if (isShuffleEnabled && searchRecommendationsQueue.length > 1) {
-        const randIdx = Math.floor(Math.random() * searchRecommendationsQueue.length);
-        nextRec = searchRecommendationsQueue.splice(randIdx, 1)[0];
-      } else {
-        nextRec = searchRecommendationsQueue.shift();
-      }
+      const nextRec = (isShuffleEnabled && searchRecommendationsQueue.length > 1)
+        ? searchRecommendationsQueue.splice(Math.floor(Math.random() * searchRecommendationsQueue.length), 1)[0]
+        : searchRecommendationsQueue.shift();
       playStandaloneTrack(nextRec);
       return;
     }
   }
 
-  // Not from search or no recommendations: standard playlist queue navigation
   if (!standaloneQueue || standaloneQueue.length === 0) return;
   if (isShuffleEnabled && standaloneQueue.length > 1) {
     let nextIdx = Math.floor(Math.random() * standaloneQueue.length);
-    if (nextIdx === standaloneQueueIndex) {
-      nextIdx = (standaloneQueueIndex + 1) % standaloneQueue.length;
-    }
+    if (nextIdx === standaloneQueueIndex) nextIdx = (standaloneQueueIndex + 1) % standaloneQueue.length;
     standaloneQueueIndex = nextIdx;
   } else {
     standaloneQueueIndex = (standaloneQueueIndex + 1) % standaloneQueue.length;
@@ -6641,8 +6904,11 @@ if (standaloneAudioPlayer) {
     if (miniPlayBtn) miniPlayBtn.classList.remove('is-playing');
   });
 
+  let lastStandaloneSyncMs = 0;
   standaloneAudioPlayer.addEventListener('timeupdate', () => {
-    if (isStandaloneMode && window.pywebview && window.pywebview.api) {
+    const nowMs = performance.now();
+    if (isStandaloneMode && (nowMs - lastStandaloneSyncMs) > 220 && window.pywebview && window.pywebview.api) {
+      lastStandaloneSyncMs = nowMs;
       window.pywebview.api.update_standalone_pos(standaloneAudioPlayer.currentTime, standaloneAudioPlayer.duration || 0, !standaloneAudioPlayer.paused);
     }
   });
